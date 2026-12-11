@@ -1,0 +1,27 @@
+services:
+  flensburg-saga-kafka:
+    container_name: kafka
+    image: apache/kafka:latest
+    restart: always
+    ports:
+      - "9092:9092"
+  flensburg-customer-postgres:
+    container_name: customer
+    image: postgres:14.1-alpine
+    restart: always
+    ports:
+      - "5452:5432"
+    environment:
+      POSTGRES_USER: "postgres"
+      POSTGRES_PASSWORD: "postgres"
+      POSTGRES_DB: "postgres"
+  flensburg-operation-postgres:
+    container_name: operation
+    image: postgres:14.1-alpine
+    restart: always
+    ports:
+      - "5472:5432"
+    environment:
+      POSTGRES_USER: "postgres"
+      POSTGRES_PASSWORD: "postgres"
+      POSTGRES_DB: "postgres"
