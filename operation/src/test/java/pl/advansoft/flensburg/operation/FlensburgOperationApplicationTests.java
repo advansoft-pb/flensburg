@@ -1,10 +1,10 @@
-package pl.advansoft.flensburg;
+package pl.advansoft.flensburg.operation;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class FlensburgApplicationTests {
+class FlensburgOperationApplicationTests {
 
     @Test
     void contextLoads() {
