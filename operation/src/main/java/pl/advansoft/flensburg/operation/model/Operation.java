@@ -3,6 +3,7 @@ package pl.advansoft.flensburg.operation.model;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import pl.advansoft.flensburg.common.model.OperationStatus;
 
 import java.math.BigDecimal;
 import java.util.UUID;

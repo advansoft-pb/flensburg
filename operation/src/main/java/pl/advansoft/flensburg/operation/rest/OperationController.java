@@ -2,7 +2,10 @@ package pl.advansoft.flensburg.operation.rest;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.web.bind.annotation.*;
+import pl.advansoft.flensburg.common.model.OperationKafka;
+import pl.advansoft.flensburg.common.model.OperationStatus;
 import pl.advansoft.flensburg.operation.model.Operation;
 import pl.advansoft.flensburg.operation.repository.OperationRepository;
 
@@ -13,15 +16,26 @@ import java.util.UUID;
 @RequestMapping("/operations")
 public class OperationController {
 
-    OperationRepository operationRepository;
+    private final OperationRepository operationRepository;
+    private final KafkaTemplate<String, OperationKafka> kafkaTemplate;
 
-    public OperationController(OperationRepository operationRepository) {
+    public OperationController(OperationRepository operationRepository, KafkaTemplate<String, OperationKafka> kafkaTemplate) {
         this.operationRepository = operationRepository;
+        this.kafkaTemplate = kafkaTemplate;
     }
 
     @PostMapping
     public ResponseEntity<Operation> createOperation(@RequestBody Operation operation) {
-        return ResponseEntity.ok(operationRepository.save(operation));
+        Operation result = operationRepository.save(operation);
+        if (OperationStatus.PENDING == result.getStatus()) {
+            OperationKafka kafka = new OperationKafka();
+            kafka.setCustomerId(result.getCustomerId());
+            kafka.setAmount(result.getAmount());
+            kafka.setStatus(result.getStatus());
+            kafkaTemplate.send("operations", kafka);
+        }
+
+        return ResponseEntity.ok(result);
     }
 
     @GetMapping("/{id}")

@@ -1,4 +1,4 @@
-package pl.advansoft.flensburg.operation.model;
+package pl.advansoft.flensburg.common.model;
 
 public enum OperationStatus {
     PENDING, DONE, CANCELLED
