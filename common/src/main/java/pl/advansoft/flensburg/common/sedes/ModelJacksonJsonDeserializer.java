@@ -1,4 +1,4 @@
-package pl.advansoft.flensburg.common.model;
+package pl.advansoft.flensburg.common.sedes;
 
 import org.springframework.kafka.support.serializer.JacksonJsonDeserializer;
 

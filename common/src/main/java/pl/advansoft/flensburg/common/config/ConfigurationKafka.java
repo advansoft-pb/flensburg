@@ -9,7 +9,7 @@ import org.springframework.kafka.core.DefaultKafkaProducerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.serializer.JacksonJsonDeserializer;
 import org.springframework.kafka.support.serializer.JacksonJsonSerializer;
-import pl.advansoft.flensburg.common.model.ModelJacksonJsonDeserializer;
+import pl.advansoft.flensburg.common.sedes.ModelJacksonJsonDeserializer;
 
 import java.util.HashMap;
 import java.util.Map;
