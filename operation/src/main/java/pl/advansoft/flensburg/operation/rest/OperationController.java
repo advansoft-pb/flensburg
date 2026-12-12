@@ -3,6 +3,7 @@ package pl.advansoft.flensburg.operation.rest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import pl.advansoft.flensburg.common.model.OperationKafka;
 import pl.advansoft.flensburg.common.model.OperationStatus;
@@ -24,15 +25,17 @@ public class OperationController {
         this.kafkaTemplate = kafkaTemplate;
     }
 
+    @Transactional
     @PostMapping
     public ResponseEntity<Operation> createOperation(@RequestBody Operation operation) {
         Operation result = operationRepository.save(operation);
         if (OperationStatus.PENDING == result.getStatus()) {
             OperationKafka kafka = new OperationKafka();
+            kafka.setId(result.getId());
             kafka.setCustomerId(result.getCustomerId());
             kafka.setAmount(result.getAmount());
             kafka.setStatus(result.getStatus());
-            kafkaTemplate.send("operations", kafka);
+            kafkaTemplate.send("operation", kafka);
         }
 
         return ResponseEntity.ok(result);
