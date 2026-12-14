@@ -2,12 +2,13 @@ package pl.advansoft.flensburg.operation.rest;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
-import pl.advansoft.flensburg.common.model.OperationKafka;
 import pl.advansoft.flensburg.common.model.OperationStatus;
+import pl.advansoft.flensburg.common.model.OutboxStatus;
 import pl.advansoft.flensburg.operation.model.Operation;
+import pl.advansoft.flensburg.operation.model.OperationOutbox;
+import pl.advansoft.flensburg.operation.repository.OperationOutboxRepository;
 import pl.advansoft.flensburg.operation.repository.OperationRepository;
 
 import java.util.Optional;
@@ -18,25 +19,27 @@ import java.util.UUID;
 public class OperationController {
 
     private final OperationRepository operationRepository;
-    private final KafkaTemplate<String, OperationKafka> kafkaTemplate;
+    private final OperationOutboxRepository operationOutboxRepository;
 
-    public OperationController(OperationRepository operationRepository, KafkaTemplate<String, OperationKafka> kafkaTemplate) {
+    public OperationController(OperationRepository operationRepository,
+                               OperationOutboxRepository operationOutboxRepository) {
         this.operationRepository = operationRepository;
-        this.kafkaTemplate = kafkaTemplate;
+        this.operationOutboxRepository = operationOutboxRepository;
     }
 
     @Transactional
     @PostMapping
     public ResponseEntity<Operation> createOperation(@RequestBody Operation operation) {
+        operation.setStatus(OperationStatus.PENDING);
         Operation result = operationRepository.save(operation);
-        if (OperationStatus.PENDING == result.getStatus()) {
-            OperationKafka kafka = new OperationKafka();
-            kafka.setId(result.getId());
-            kafka.setCustomerId(result.getCustomerId());
-            kafka.setAmount(result.getAmount());
-            kafka.setStatus(result.getStatus());
-            kafkaTemplate.send("operation", kafka);
-        }
+
+        OperationOutbox outbox = new OperationOutbox();
+        outbox.setId(result.getId());
+        outbox.setCustomerId(result.getCustomerId());
+        outbox.setAmount(result.getAmount());
+        outbox.setStatus(result.getStatus());
+        outbox.setOutboxStatus(OutboxStatus.STARTED);
+        operationOutboxRepository.save(outbox);
 
         return ResponseEntity.ok(result);
     }
