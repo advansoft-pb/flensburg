@@ -5,11 +5,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import pl.advansoft.flensburg.common.model.OperationStatus;
-import pl.advansoft.flensburg.common.model.OutboxStatus;
 import pl.advansoft.flensburg.operation.mapper.OutboxMapper;
 import pl.advansoft.flensburg.operation.model.Operation;
-import pl.advansoft.flensburg.operation.model.OperationOutbox;
-import pl.advansoft.flensburg.operation.repository.OperationOutboxRepository;
 import pl.advansoft.flensburg.operation.repository.OperationRepository;
 import pl.advansoft.flensburg.operation.repository.OutboxRepository;
 
@@ -21,16 +18,11 @@ import java.util.UUID;
 public class OperationController {
 
     private final OperationRepository operationRepository;
-    private final OperationOutboxRepository operationOutboxRepository;
     private final OutboxRepository outboxRepository;
     private final OutboxMapper outboxMapper;
 
-    public OperationController(OperationRepository operationRepository,
-                               OperationOutboxRepository operationOutboxRepository,
-                               OutboxRepository outboxRepository,
-                               OutboxMapper outboxMapper) {
+    public OperationController(OperationRepository operationRepository, OutboxRepository outboxRepository, OutboxMapper outboxMapper) {
         this.operationRepository = operationRepository;
-        this.operationOutboxRepository = operationOutboxRepository;
         this.outboxRepository = outboxRepository;
         this.outboxMapper = outboxMapper;
     }
@@ -40,15 +32,6 @@ public class OperationController {
     public ResponseEntity<Operation> createOperation(@RequestBody Operation operation) {
         operation.setStatus(OperationStatus.PENDING);
         Operation result = operationRepository.save(operation);
-
-        OperationOutbox operationOutbox = new OperationOutbox();
-        operationOutbox.setId(result.getId());
-        operationOutbox.setCustomerId(result.getCustomerId());
-        operationOutbox.setAmount(result.getAmount());
-        operationOutbox.setStatus(result.getStatus());
-        operationOutbox.setOutboxStatus(OutboxStatus.STARTED);
-        operationOutboxRepository.save(operationOutbox);
-
         outboxRepository.save(outboxMapper.from(result));
 
         return ResponseEntity.ok(result);
