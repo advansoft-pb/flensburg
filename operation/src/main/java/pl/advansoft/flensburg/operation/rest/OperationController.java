@@ -8,9 +8,13 @@ import pl.advansoft.flensburg.common.model.OperationStatus;
 import pl.advansoft.flensburg.common.model.OutboxStatus;
 import pl.advansoft.flensburg.operation.model.Operation;
 import pl.advansoft.flensburg.operation.model.OperationOutbox;
+import pl.advansoft.flensburg.operation.model.Outbox;
 import pl.advansoft.flensburg.operation.repository.OperationOutboxRepository;
 import pl.advansoft.flensburg.operation.repository.OperationRepository;
+import pl.advansoft.flensburg.operation.repository.OutboxRepository;
+import tools.jackson.databind.node.NullNode;
 
+import java.sql.Timestamp;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -18,13 +22,18 @@ import java.util.UUID;
 @RequestMapping("/operations")
 public class OperationController {
 
+    public static final int OPERATION_MESSAGE_TYPE = 1;
+
     private final OperationRepository operationRepository;
     private final OperationOutboxRepository operationOutboxRepository;
+    private final OutboxRepository outboxRepository;
 
     public OperationController(OperationRepository operationRepository,
-                               OperationOutboxRepository operationOutboxRepository) {
+                               OperationOutboxRepository operationOutboxRepository,
+                               OutboxRepository outboxRepository) {
         this.operationRepository = operationRepository;
         this.operationOutboxRepository = operationOutboxRepository;
+        this.outboxRepository = outboxRepository;
     }
 
     @Transactional
@@ -33,13 +42,24 @@ public class OperationController {
         operation.setStatus(OperationStatus.PENDING);
         Operation result = operationRepository.save(operation);
 
-        OperationOutbox outbox = new OperationOutbox();
+        OperationOutbox operationOutbox = new OperationOutbox();
+        operationOutbox.setId(result.getId());
+        operationOutbox.setCustomerId(result.getCustomerId());
+        operationOutbox.setAmount(result.getAmount());
+        operationOutbox.setStatus(result.getStatus());
+        operationOutbox.setOutboxStatus(OutboxStatus.STARTED);
+        operationOutboxRepository.save(operationOutbox);
+
+        Outbox outbox = new Outbox();
         outbox.setId(result.getId());
-        outbox.setCustomerId(result.getCustomerId());
-        outbox.setAmount(result.getAmount());
-        outbox.setStatus(result.getStatus());
-        outbox.setOutboxStatus(OutboxStatus.STARTED);
-        operationOutboxRepository.save(outbox);
+        outbox.setCreatedDate(new Timestamp(System.currentTimeMillis()));
+        outbox.setProcessed(false);
+        outbox.setMessageType(OPERATION_MESSAGE_TYPE);
+//      outbox.setCustomerId(result.getCustomerId());
+//      outbox.setAmount(result.getAmount());
+//      outbox.setStatus(result.getStatus());
+        outbox.setMessageData(NullNode.getInstance());
+        outboxRepository.save(outbox);
 
         return ResponseEntity.ok(result);
     }
