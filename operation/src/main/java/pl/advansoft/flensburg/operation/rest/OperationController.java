@@ -6,15 +6,13 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import pl.advansoft.flensburg.common.model.OperationStatus;
 import pl.advansoft.flensburg.common.model.OutboxStatus;
+import pl.advansoft.flensburg.operation.mapper.OutboxMapper;
 import pl.advansoft.flensburg.operation.model.Operation;
 import pl.advansoft.flensburg.operation.model.OperationOutbox;
-import pl.advansoft.flensburg.operation.model.Outbox;
 import pl.advansoft.flensburg.operation.repository.OperationOutboxRepository;
 import pl.advansoft.flensburg.operation.repository.OperationRepository;
 import pl.advansoft.flensburg.operation.repository.OutboxRepository;
-import tools.jackson.databind.node.NullNode;
 
-import java.sql.Timestamp;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -22,18 +20,19 @@ import java.util.UUID;
 @RequestMapping("/operations")
 public class OperationController {
 
-    public static final int OPERATION_MESSAGE_TYPE = 1;
-
     private final OperationRepository operationRepository;
     private final OperationOutboxRepository operationOutboxRepository;
     private final OutboxRepository outboxRepository;
+    private final OutboxMapper outboxMapper;
 
     public OperationController(OperationRepository operationRepository,
                                OperationOutboxRepository operationOutboxRepository,
-                               OutboxRepository outboxRepository) {
+                               OutboxRepository outboxRepository,
+                               OutboxMapper outboxMapper) {
         this.operationRepository = operationRepository;
         this.operationOutboxRepository = operationOutboxRepository;
         this.outboxRepository = outboxRepository;
+        this.outboxMapper = outboxMapper;
     }
 
     @Transactional
@@ -50,16 +49,7 @@ public class OperationController {
         operationOutbox.setOutboxStatus(OutboxStatus.STARTED);
         operationOutboxRepository.save(operationOutbox);
 
-        Outbox outbox = new Outbox();
-        outbox.setId(result.getId());
-        outbox.setCreatedDate(new Timestamp(System.currentTimeMillis()));
-        outbox.setProcessed(false);
-        outbox.setMessageType(OPERATION_MESSAGE_TYPE);
-//      outbox.setCustomerId(result.getCustomerId());
-//      outbox.setAmount(result.getAmount());
-//      outbox.setStatus(result.getStatus());
-        outbox.setMessageData(NullNode.getInstance());
-        outboxRepository.save(outbox);
+        outboxRepository.save(outboxMapper.from(result));
 
         return ResponseEntity.ok(result);
     }
