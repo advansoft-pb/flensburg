@@ -6,7 +6,7 @@ import pl.advansoft.flensburg.operation.model.JsonOperation;
 import pl.advansoft.flensburg.operation.model.Operation;
 import pl.advansoft.flensburg.operation.model.Outbox;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.sql.Timestamp;
 
@@ -15,10 +15,10 @@ public class OutboxMapper {
 
     public static final int OPERATION_MESSAGE_TYPE = 1;
 
-    private final ObjectMapper objectMapper;
+    private final JsonMapper jsonMapper;
 
-    public OutboxMapper(ObjectMapper objectMapper) {
-        this.objectMapper = objectMapper;
+    public OutboxMapper(JsonMapper jsonMapper) {
+        this.jsonMapper = jsonMapper;
     }
 
     public Outbox from(Operation operation) {
@@ -36,7 +36,7 @@ public class OutboxMapper {
                 operation.getStatus()
         );
 
-        outbox.setMessageData(objectMapper.convertValue(jsonOperation, JsonNode.class));
+        outbox.setMessageData(jsonMapper.convertValue(jsonOperation, JsonNode.class));
 
         return outbox;
     }
@@ -48,7 +48,7 @@ public class OutboxMapper {
         kafka.setId(outbox.getId());
 
         JsonNode data = outbox.getMessageData();
-        JsonOperation jsonOperation = objectMapper.convertValue(data, JsonOperation.class);
+        JsonOperation jsonOperation = jsonMapper.convertValue(data, JsonOperation.class);
 
         kafka.setCustomerId(jsonOperation.customerId());
         kafka.setAmount(jsonOperation.amount());
