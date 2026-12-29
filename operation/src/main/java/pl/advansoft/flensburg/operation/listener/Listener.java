@@ -22,7 +22,7 @@ public class Listener {
     }
 
     @Transactional
-    @KafkaListener(topics = "customer", groupId = "foo")
+    @KafkaListener(topics = "customer")
     public void listenGroupFoo(OperationKafka operationKafka) {
 
         log.info("customer: operationKafka = " + operationKafka);

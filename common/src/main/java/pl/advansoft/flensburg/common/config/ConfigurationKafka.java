@@ -17,13 +17,17 @@ import java.util.Map;
 @Configuration
 public class ConfigurationKafka {
 
+    public static final String BOOTSTRAP_SERVER = "localhost:9092";
+    public static final String GROUP_ID = "tempGroupId";
+
     @Bean
     public DefaultKafkaConsumerFactory<?, ?> consumerFactory() {
         Map<String, Object> props = new HashMap<>();
 
-        props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
+        props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, BOOTSTRAP_SERVER);
         props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, JacksonJsonDeserializer.class);
         props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, ModelJacksonJsonDeserializer.class);
+        props.put(ConsumerConfig.GROUP_ID_CONFIG, GROUP_ID);
 
         return new DefaultKafkaConsumerFactory<>(props);
     }
@@ -32,7 +36,7 @@ public class ConfigurationKafka {
     public DefaultKafkaProducerFactory<?, ?> producerFactory() {
         Map<String, Object> props = new HashMap<>();
 
-        props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
+        props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, BOOTSTRAP_SERVER);
         props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, JacksonJsonSerializer.class);
         props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JacksonJsonSerializer.class);
 
