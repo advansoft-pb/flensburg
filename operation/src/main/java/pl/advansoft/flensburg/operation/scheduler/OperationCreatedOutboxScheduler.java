@@ -33,12 +33,12 @@ public class OperationCreatedOutboxScheduler {
     public void processOutboxMessage() {
         List<Outbox> notProcessed = outboxRepository.findAllByProcessed(false);
 
-        notProcessed.forEach(element -> {
-            OperationKafka kafka = outboxMapper.toOperationKafka(element);
+        notProcessed.forEach(outbox -> {
+            OperationKafka kafka = outboxMapper.toOperationKafka(outbox);
             CompletableFuture<SendResult<String, OperationKafka>> operation = kafkaTemplate.send("operation", kafka);
             operation.whenComplete((result, ex) -> {
-                element.setProcessed(ex == null);
-                outboxRepository.save(element);
+                outbox.setProcessed(ex == null);
+                outboxRepository.save(outbox);
             });
         });
     }
